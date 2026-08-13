@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DocMind AI - Intelligent Digital Identity & Document Assistant for MSMEs</title>
+    <meta name="description" content="AI-driven digital document assistant for MSMEs. Categorize, extract key data, track compliance expirations, and build task-specific document bundles using natural language.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="src/css/main.css">
+</head>
+<body>
+    <div id="app" class="app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-container">
+                    <div class="logo-icon">
+                        <i class="fa-solid fa-brain"></i>
+                    </div>
+                    <div class="logo-text">
+                        <span class="brand-name">DocMind <span class="badge-ai">AI</span></span>
+                        <span class="brand-subtitle">MSME Enterprise Hub</span>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section-title">MAIN MENU</div>
+                <button class="nav-item active" data-view="dashboard">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Dashboard & AI</span>
+                </button>
+                <button class="nav-item" data-view="vault">
+                    <i class="fa-solid fa-folder-closed"></i>
+                    <span>Document Vault</span>
+                    <span class="nav-badge" id="nav-doc-count">0</span>
+                </button>
+                <button class="nav-item" data-view="bundles">
+                    <i class="fa-solid fa-cubes-stacked"></i>
+                    <span>Task Bundler</span>
+                    <span class="nav-badge alert" id="nav-bundle-count">4</span>
+                </button>
+                <button class="nav-item" data-view="reminders">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <span>Expiry Reminders</span>
+                    <span class="nav-badge warning" id="nav-reminder-count">0</span>
+                </button>
+
+                <div class="nav-section-title">MSME PRESETS</div>
+                <button class="nav-preset-btn" data-preset="bank-loan">
+                    <i class="fa-solid fa-building-columns"></i>
+                    <span>Bank Loan Pack</span>
+                </button>
+                <button class="nav-preset-btn" data-preset="gst-audit">
+                    <i class="fa-solid fa-file-invoice-dollar"></i>
+                    <span>GST Audit Pack</span>
+                </button>
+                <button class="nav-preset-btn" data-preset="vendor-onboard">
+                    <i class="fa-solid fa-handshake"></i>
+                    <span>Vendor Pack</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar">
+                        <i class="fa-solid fa-industry"></i>
+                    </div>
+                    <div class="user-info">
+                        <span class="user-name">Apex Metalworks MSME</span>
+                        <span class="user-role">GSTIN: 27AAACA0000A1Z5</span>
+                    </div>
+                </div>
+                <div class="footer-actions">
+                    <button id="theme-toggle-btn" class="icon-btn" title="Toggle Theme">
+                        <i class="fa-solid fa-sun"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top App Bar -->
+            <header class="top-bar">
+                <div class="top-bar-left">
+                    <button id="mobile-menu-toggle" class="icon-btn mobile-only">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <h1 class="page-title" id="page-title">Dashboard & AI Assistant</h1>
+                </div>
+                
+                <div class="top-bar-right">
+                    <div class="quick-stats-strip">
+                        <div class="stat-chip">
+                            <i class="fa-solid fa-shield-halved text-success"></i>
+                            <span>Health: <strong id="health-score">94%</strong></span>
+                        </div>
+                        <div class="stat-chip">
+                            <i class="fa-solid fa-triangle-exclamation text-warning"></i>
+                            <span>Expiring: <strong id="expiring-count">2 Docs</strong></span>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" id="open-upload-modal-btn">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <span>Upload Document</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dynamic View Container -->
+            <div class="content-body">
+                <!-- VIEW 1: DASHBOARD & AI ASSISTANT -->
+                <section id="view-dashboard" class="view-panel active">
+                    <!-- AI Assistant Banner -->
+                    <div class="ai-hero-card">
+                        <div class="ai-hero-header">
+                            <div class="ai-badge">
+                                <i class="fa-solid fa-sparkles"></i> AI Copilot Ready
+                            </div>
+                            <h2>Ask DocMind AI Anything About Your MSME Records</h2>
+                            <p>Type in plain English to auto-create document bundles, retrieve GST filings, inspect license expirations, or summarize invoices.</p>
+                        </div>
+
+                        <!-- AI Query Input Box -->
+                        <div class="ai-input-container">
+                            <div class="ai-input-wrapper">
+                                <i class="fa-solid fa-wand-magic-sparkles input-ai-icon"></i>
+                                <input type="text" id="ai-query-input" placeholder="Try: 'Prepare documents for a bank loan' or 'Collect all GST-related documents'..." autocomplete="off">
+                                <button id="ai-submit-btn" class="btn btn-ai">
+                                    <span>Ask AI</span>
+                                    <i class="fa-solid fa-paper-plane"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Quick Prompt Suggestion Chips -->
+                        <div class="prompt-chips">
+                            <span class="chip-label"><i class="fa-solid fa-lightbulb"></i> Suggested Commands:</span>
+                            <button class="prompt-chip" data-prompt="Prepare documents for a bank loan">
+                                <i class="fa-solid fa-building-columns"></i> Prepare bank loan bundle
+                            </button>
+                            <button class="prompt-chip" data-prompt="Collect all GST-related documents">
+                                <i class="fa-solid fa-file-invoice-dollar"></i> Collect GST documents
+                            </button>
+                            <button class="prompt-chip" data-prompt="Show licenses expiring soon">
+                                <i class="fa-solid fa-clock"></i> Licenses expiring soon
+                            </button>
+                            <button class="prompt-chip" data-prompt="Show invoices from last month">
+                                <i class="fa-solid fa-chart-pie"></i> Invoices summary
+                            </button>
+                            <button class="prompt-chip" data-prompt="Prepare vendor onboarding pack">
+                                <i class="fa-solid fa-handshake"></i> Vendor onboarding bundle
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- AI Response Container (Appears when user searches) -->
+                    <div id="ai-response-area" class="ai-response-container hidden">
+                        <!-- AI Dynamic Card injected by JS -->
+                    </div>
+
+                    <!-- Dashboard Stats Grid -->
+                    <div class="dashboard-grid">
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-icon bg-primary-soft">
+                                    <i class="fa-solid fa-file-invoice"></i>
+                                </div>
+                                <span class="stat-trend positive"><i class="fa-solid fa-arrow-up"></i> +12%</span>
+                            </div>
+                            <div class="stat-body">
+                                <span class="stat-label">Total MSME Records</span>
+                                <h3 class="stat-value" id="stat-total-docs">0</h3>
+                                <span class="stat-subtext">Across 5 Category Vaults</span>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-icon bg-success-soft">
+                                    <i class="fa-solid fa-indian-rupee-sign"></i>
+                                </div>
+                                <span class="stat-trend positive">Extracted</span>
+                            </div>
+                            <div class="stat-body">
+                                <span class="stat-label">Parsed Invoice Value</span>
+                                <h3 class="stat-value" id="stat-invoice-val">₹0</h3>
+                                <span class="stat-subtext" id="stat-tax-val">Tax Paid: ₹0</span>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-icon bg-warning-soft">
+                                    <i class="fa-solid fa-hourglass-half"></i>
+                                </div>
+                                <span class="stat-trend warning">Action Needed</span>
+                            </div>
+                            <div class="stat-body">
+                                <span class="stat-label">Licenses Expiring (<30 Days)</span>
+                                <h3 class="stat-value text-warning" id="stat-expiring">0</h3>
+                                <span class="stat-subtext">FSSAI & Trade License</span>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-icon bg-info-soft">
+                                    <i class="fa-solid fa-cubes"></i>
+                                </div>
+                                <span class="stat-trend positive">Ready</span>
+                            </div>
+                            <div class="stat-body">
+                                <span class="stat-label">Active Task Bundles</span>
+                                <h3 class="stat-value" id="stat-bundles-ready">4/4</h3>
+                                <span class="stat-subtext">Automated MSME workflows</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Documents & Quick Upload Grid -->
+                    <div class="dashboard-two-col">
+                        <div class="card Recent-docs-card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-clock-rotate-left"></i> Recently Processed Documents</h3>
+                                <button class="btn btn-sm btn-ghost" data-view="vault">View All Vault <i class="fa-solid fa-arrow-right"></i></button>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="data-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Document Name</th>
+                                                <th>Category</th>
+                                                <th>Extracted Key Data</th>
+                                                <th>Expiry / Status</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="recent-docs-tbody">
+                                            <!-- Dynamically populated -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Drag and Drop Quick Upload -->
+                        <div class="card upload-drop-card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-microchip"></i> AI Document Parser</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="drop-zone" id="quick-drop-zone">
+                                    <div class="drop-icon">
+                                        <i class="fa-solid fa-file-circle-plus"></i>
+                                    </div>
+                                    <h4>Drag & Drop MSME Document Here</h4>
+                                    <p>Supports GST Invoices, Trade Licenses, Udyam Certificates, Bank Statements, PAN/Aadhaar PDFs</p>
+                                    <label for="quick-file-input" class="btn btn-outline btn-sm">
+                                        <i class="fa-solid fa-folder-open"></i> Browse File
+                                    </label>
+                                    <input type="file" id="quick-file-input" class="hidden-file-input" accept=".pdf,.png,.jpg,.jpeg,.doc,.docx">
+                                </div>
+
+                                <div class="parser-features">
+                                    <div class="feature-item"><i class="fa-solid fa-check-circle text-success"></i> Auto Classification</div>
+                                    <div class="feature-item"><i class="fa-solid fa-check-circle text-success"></i> GSTIN & Date Extraction</div>
+                                    <div class="feature-item"><i class="fa-solid fa-check-circle text-success"></i> Expiry Alert Registration</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 2: DOCUMENT VAULT -->
+                <section id="view-vault" class="view-panel">
+                    <div class="vault-toolbar">
+                        <div class="search-filter-group">
+                            <div class="search-box">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <input type="text" id="vault-search-input" placeholder="Search by name, GSTIN, vendor, document ID...">
+                            </div>
+                            <select id="vault-category-select" class="custom-select">
+                                <option value="all">All Categories</option>
+                                <option value="Invoices & POs">Invoices & POs</option>
+                                <option value="Tax & Financials">Tax & Financials</option>
+                                <option value="Licenses & Compliance">Licenses & Compliance</option>
+                                <option value="Contracts & Legal">Contracts & Legal</option>
+                                <option value="Identity & HR">Identity & HR</option>
+                            </select>
+                            <select id="vault-status-select" class="custom-select">
+                                <option value="all">All Statuses</option>
+                                <option value="active">Active & Verified</option>
+                                <option value="expiring">Expiring Soon (<30 days)</option>
+                                <option value="expired">Expired / Action Required</option>
+                            </select>
+                        </div>
+                        <div class="view-toggle-group">
+                            <button class="icon-btn active" id="view-grid-btn" title="Grid View"><i class="fa-solid fa-grid-2"></i> Grid</button>
+                            <button class="icon-btn" id="view-list-btn" title="Table View"><i class="fa-solid fa-list"></i> Table</button>
+                        </div>
+                    </div>
+
+                    <!-- Vault Container Grid/Table -->
+                    <div id="vault-grid-container" class="vault-grid">
+                        <!-- Dynamically populated document cards -->
+                    </div>
+                </section>
+
+                <!-- VIEW 3: TASK BUNDLER -->
+                <section id="view-bundles" class="view-panel">
+                    <div class="bundle-intro-header">
+                        <div>
+                            <h2>Task-Specific AI Document Bundles</h2>
+                            <p>DocMind AI automatically organizes required documents into submission packages for Banks, GST Audits, Vendor Onboarding, and Licensing.</p>
+                        </div>
+                        <button class="btn btn-primary" id="create-custom-bundle-btn">
+                            <i class="fa-solid fa-plus"></i> Create Custom Bundle
+                        </button>
+                    </div>
+
+                    <div id="bundle-cards-container" class="bundle-cards-grid">
+                        <!-- Dynamically populated bundle cards -->
+                    </div>
+                </section>
+
+                <!-- VIEW 4: EXPIRY REMINDERS -->
+                <section id="view-reminders" class="view-panel">
+                    <div class="reminders-header">
+                        <div>
+                            <h2>Compliance Expiry & Renewal Reminders</h2>
+                            <p>Stay ahead of regulatory deadlines. Track Trade Licenses, FSSAI registrations, Tax filings, and Insurance renewals.</p>
+                        </div>
+                        <div class="reminder-filter-pills">
+                            <button class="pill-btn active" data-reminder-filter="all">All Reminders</button>
+                            <button class="pill-btn" data-reminder-filter="critical">Urgent (<15 Days)</button>
+                            <button class="pill-btn" data-reminder-filter="upcoming">Upcoming (<60 Days)</button>
+                        </div>
+                    </div>
+
+                    <div class="reminder-layout">
+                        <div class="reminder-timeline-container">
+                            <div class="timeline-track" id="reminder-timeline">
+                                <!-- Dynamically populated timeline cards -->
+                            </div>
+                        </div>
+
+                        <div class="reminder-actions-card card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-bell"></i> Automated Notification Dispatch</h3>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-sm">Dispatch renewal notifications to your CA, Legal team, or compliance officer instantly.</p>
+                                <div class="dispatch-form">
+                                    <div class="form-group">
+                                        <label>Recipient Channel</label>
+                                        <div class="channel-selector">
+                                            <label class="channel-radio">
+                                                <input type="radio" name="channel" value="whatsapp" checked>
+                                                <span><i class="fa-brands fa-whatsapp text-success"></i> WhatsApp</span>
+                                            </label>
+                                            <label class="channel-radio">
+                                                <input type="radio" name="channel" value="email">
+                                                <span><i class="fa-solid fa-envelope text-primary"></i> Email</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Recipient Contact / CA</label>
+                                        <input type="text" id="reminder-recipient" class="form-input" value="+91 98765 43210 (CA Sharma)">
+                                    </div>
+                                    <button class="btn btn-success btn-block" id="send-reminder-btn">
+                                        <i class="fa-solid fa-paper-plane"></i> Send Expiry Summary Alert
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL 1: Upload & AI Parser Modal -->
+    <div class="modal-backdrop hidden" id="upload-modal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-robot text-primary"></i> Upload & AI Document Parse</h3>
+                <button class="modal-close-btn" data-close-modal="upload-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="upload-doc-form">
+                    <div class="drop-zone modal-drop-zone" id="modal-drop-zone">
+                        <i class="fa-solid fa-cloud-arrow-up drop-big-icon"></i>
+                        <p class="drop-text">Drag & drop document here or click to select</p>
+                        <input type="file" id="modal-file-input" class="hidden-file-input">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Document Title *</label>
+                            <input type="text" id="doc-title-input" class="form-input" placeholder="e.g. GSTR-3B July 2026" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Category *</label>
+                            <select id="doc-category-input" class="form-input" required>
+                                <option value="Invoices & POs">Invoices & POs</option>
+                                <option value="Tax & Financials">Tax & Financials</option>
+                                <option value="Licenses & Compliance">Licenses & Compliance</option>
+                                <option value="Contracts & Legal">Contracts & Legal</option>
+                                <option value="Identity & HR">Identity & HR</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Extracted Number / GSTIN</label>
+                            <input type="text" id="doc-num-input" class="form-input" placeholder="e.g. 27AAACA0000A1Z5 or INV-9821">
+                        </div>
+                        <div class="form-group">
+                            <label>Vendor / Entity Name</label>
+                            <input type="text" id="doc-vendor-input" class="form-input" placeholder="e.g. Maharashtra State GST Dept / Vendor Ltd">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Issue Date</label>
+                            <input type="date" id="doc-issue-input" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label>Expiry / Due Date (If Applicable)</label>
+                            <input type="date" id="doc-expiry-input" class="form-input">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Parsed Amount (₹)</label>
+                            <input type="number" id="doc-amount-input" class="form-input" placeholder="0.00">
+                        </div>
+                        <div class="form-group">
+                            <label>Tags (Comma separated)</label>
+                            <input type="text" id="doc-tags-input" class="form-input" placeholder="GST, Tax, 2026, Compliance">
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-ghost" data-close-modal="upload-modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Save to Vault & Run AI</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: Document Extraction Details & OCR Viewer -->
+    <div class="modal-backdrop hidden" id="doc-detail-modal">
+        <div class="modal-card modal-lg">
+            <div class="modal-header">
+                <h3 id="detail-modal-title"><i class="fa-solid fa-file-contract text-primary"></i> Document AI Extraction Details</h3>
+                <button class="modal-close-btn" data-close-modal="doc-detail-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body" id="detail-modal-body">
+                <!-- Dynamically filled with OCR Extracted JSON fields & Document View -->
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: Renewal Information & Requirements Modal -->
+    <div class="modal-backdrop hidden" id="renewal-modal">
+        <div class="modal-card modal-lg">
+            <div class="modal-header">
+                <h3 id="renewal-modal-title"><i class="fa-solid fa-circle-info text-primary"></i> Renewal Information & Requirements</h3>
+                <button class="modal-close-btn" data-close-modal="renewal-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body" id="renewal-modal-body">
+                <!-- Dynamically filled renewal information -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- JS Scripts -->
+    <script src="src/js/mockData.js"></script>
+    <script src="src/js/storage.js"></script>
+    <script src="src/js/aiEngine.js"></script>
+    <script src="src/js/documentVault.js"></script>
+    <script src="src/js/bundleManager.js"></script>
+    <script src="src/js/reminderCenter.js"></script>
+    <script src="src/js/app.js"></script>
+</body>
+</html>

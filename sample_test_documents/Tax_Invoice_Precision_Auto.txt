@@ -1,0 +1,22 @@
+================================================================================
+TAX INVOICE - PRECISION AUTO COMPONENTS LTD
+================================================================================
+INVOICE NUMBER             : INV-2026-0894
+INVOICE DATE               : 18/07/2026
+PAYMENT DUE DATE           : 18/08/2026
+SUPPLIER GSTIN             : 27AAACA0000A1Z5 (APEX METALWORKS)
+BUYER GSTIN                : 27BBBCB9999B1Z2 (PRECISION AUTO COMPONENTS LTD)
+HSN / SAC CODE             : 73269099 (FABRICATED STEEL COMPONENTS)
+
+--------------------------------------------------------------------------------
+LINE ITEM PARAMETERS:
+--------------------------------------------------------------------------------
+Description                : High Precision CNC Machined Auto Brackets
+Quantity                   : 1,200 Units @ ₹320.00 / Unit
+Taxable Amount             : ₹3,84,000.00
+Integrated Tax (IGST 18%)  : ₹69,120.00
+TOTAL INVOICE AMOUNT       : ₹4,53,120.00
+E-WAY BILL NUMBER          : EWB-881294012901
+================================================================================
+Bank Account for Remittance: HDFC Bank Current Acc #50200088914 (IFSC: HDFC0000123)
+================================================================================

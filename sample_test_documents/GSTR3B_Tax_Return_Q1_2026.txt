@@ -1,0 +1,23 @@
+================================================================================
+GOODS AND SERVICES TAX NETWORK (GSTN)
+FORM GSTR-3B - SUMMARY RETURN OF OUTWARD & INWARD SUPPLIES
+================================================================================
+GSTIN OF TAXPAYER          : 27AAACA0000A1Z5
+LEGAL NAME                 : APEX METALWORKS ENTERPRISE
+TAX PERIOD                 : JUNE 2026 / Q1 FY 2026-27
+ACKNOWLEDGEMENT NUMBER (ARN): AA2707260192841
+FILING DATE                : 20/07/2026
+
+--------------------------------------------------------------------------------
+EXTRACTED FINANCIAL PARAMETERS & TAX BREAKDOWN:
+--------------------------------------------------------------------------------
+1. Total Taxable Value     : ₹1,42,500.00
+2. Central Tax (CGST Paid) : ₹12,825.00 (9%)
+3. State Tax (SGST Paid)   : ₹12,825.00 (9%)
+4. Integrated Tax (IGST)   : ₹0.00
+5. Total Tax Component     : ₹25,650.00
+6. Input Tax Credit (ITC)  : ₹18,400.00 (Claimed under Table 4A)
+7. Net Tax Payable Cash    : ₹7,250.00
+================================================================================
+Filing Status: SUCCESSFUL & VERIFIED BY GST PORTAL (gst.gov.in)
+================================================================================
