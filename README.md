@@ -48,8 +48,17 @@ The platform automatically classifies business records, parses key metadata (GST
 ```
 DocMind/
 ├── index.html                  # HTML5 Entry point with responsive layout & web fonts
-├── implementation_plan.md      # Comprehensive technical blueprint & AI architecture
+├── package.json                # Dependencies & backend start scripts
+├── .env.example                # Environment configuration template
 ├── README.md                   # Documentation & feature usage guide
+├── server/                     # Node.js Express Backend Service
+│   ├── index.js                # Express app entry point & port configuration
+│   ├── routes/
+│   │   └── reminderRoutes.js   # REST endpoints for WhatsApp, Email & Cron triggers
+│   └── services/
+│       ├── whatsappService.js  # Twilio WhatsApp API & wa.me fallback generator
+│       ├── emailService.js     # Nodemailer email alert dispatcher
+│       └── cronScheduler.js    # Automated daily document expiry audit scanner
 └── src/
     ├── css/
     │   └── main.css            # Custom CSS design system: Variables, glassmorphism, animations
@@ -67,9 +76,19 @@ DocMind/
 
 ## How to Run
 
-1. Simply open `index.html` in any web browser (Chrome, Edge, Firefox, Safari).
-2. Or serve using any lightweight static server:
-   ```bash
-   npx serve .
-   ```
-3. Test natural language queries in the top AI search bar or click suggested prompt chips!
+### 1. Launch Front-End UI
+Open `index.html` directly in any web browser, or serve statically:
+```bash
+npx serve .
+```
+
+### 2. Launch Node.js Backend Server (Optional)
+To enable server-managed WhatsApp/Email alert dispatches and automated cron audits:
+```bash
+npm install
+npm run start
+```
+* The backend server runs on `http://localhost:5000`.
+* API Health Check: `http://localhost:5000/api/health`
+* Reminder Engine Status: `http://localhost:5000/api/reminders/status`
+

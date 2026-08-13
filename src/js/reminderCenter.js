@@ -198,7 +198,7 @@ class ReminderCenter {
         modal.classList.remove('hidden');
     }
 
-    handleDispatchReminder() {
+    async handleDispatchReminder() {
         const rawRecipient = document.getElementById('reminder-recipient')?.value || '+91 98765 43210';
         const channelRadio = document.querySelector('input[name="channel"]:checked')?.value || 'whatsapp';
 
@@ -224,32 +224,60 @@ class ReminderCenter {
         const messageText = `⚠️ *DocMind MSME Compliance Expiry Alert*\n\nHello, here is your compliance & license renewal update:\n\n*Upcoming Deadlines:*\n${docListText}\n\nPlease review requirement checklists in your DocMind Vault to submit filings before the deadline.\n\n_Sent via DocMind Intelligent Vault_`;
 
         if (channelRadio === 'whatsapp') {
-            // Extract digits only for phone number
             const phoneNumber = rawRecipient.replace(/\D/g, '');
             if (!phoneNumber || phoneNumber.length < 7) {
                 this.app.showToast('Please enter a valid phone number with country code (e.g. +91 9876543210)', 'warning');
                 return;
             }
 
-            const encodedMsg = encodeURIComponent(messageText);
-            const waUrl = `https://wa.me/${phoneNumber}?text=${encodedMsg}`;
+            this.app.showToast(`Connecting to DocMind Server for +${phoneNumber}...`);
 
-            this.app.showToast(`Opening WhatsApp to send alert to +${phoneNumber}...`);
-            setTimeout(() => {
-                window.open(waUrl, '_blank');
-            }, 400);
+            try {
+                const res = await fetch('http://localhost:5000/api/reminders/send-whatsapp', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ recipient: phoneNumber, messageText })
+                });
+
+                const data = await res.json();
+                if (data.success) {
+                    this.app.showToast(`Dispatch Ready [${data.mode}]! Opening WhatsApp...`, 'success');
+                    const targetUrl = data.waLink || `https://wa.me/${phoneNumber}?text=${encodeURIComponent(messageText)}`;
+                    setTimeout(() => window.open(targetUrl, '_blank'), 400);
+                } else {
+                    throw new Error(data.error || 'Server dispatch error');
+                }
+            } catch (err) {
+                console.log('[ReminderCenter] Backend server offline or unavailable. Using browser direct dispatch fallback.');
+                const fallbackUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(messageText)}`;
+                this.app.showToast(`Opening WhatsApp for +${phoneNumber}...`);
+                setTimeout(() => window.open(fallbackUrl, '_blank'), 400);
+            }
         } else if (channelRadio === 'email') {
             const emailMatch = rawRecipient.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
             const emailAddr = emailMatch ? emailMatch[0] : 'compliance@enterprise.com';
-            const subject = encodeURIComponent('DocMind Compliance Expiry & Renewal Summary');
-            const body = encodeURIComponent(messageText.replace(/\*/g, ''));
-            const mailtoUrl = `mailto:${emailAddr}?subject=${subject}&body=${body}`;
+            
+            this.app.showToast(`Dispatching email alert to ${emailAddr}...`);
 
-            this.app.showToast(`Opening email client for ${emailAddr}...`);
-            setTimeout(() => {
-                window.open(mailtoUrl, '_blank');
-            }, 400);
+            try {
+                const res = await fetch('http://localhost:5000/api/reminders/send-email', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ recipient: emailAddr, subject: 'DocMind Compliance Expiry Alert', messageText })
+                });
+
+                const data = await res.json();
+                if (data.success) {
+                    this.app.showToast(`Email dispatched successfully [${data.mode}]`, 'success');
+                }
+            } catch (err) {
+                const subject = encodeURIComponent('DocMind Compliance Expiry & Renewal Summary');
+                const body = encodeURIComponent(messageText.replace(/\*/g, ''));
+                const mailtoUrl = `mailto:${emailAddr}?subject=${subject}&body=${body}`;
+                setTimeout(() => window.open(mailtoUrl, '_blank'), 400);
+            }
         }
     }
 }
+
 
