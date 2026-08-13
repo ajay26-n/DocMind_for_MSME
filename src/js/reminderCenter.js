@@ -199,13 +199,57 @@ class ReminderCenter {
     }
 
     handleDispatchReminder() {
-        const recipient = document.getElementById('reminder-recipient')?.value || '+91 98765 43210';
+        const rawRecipient = document.getElementById('reminder-recipient')?.value || '+91 98765 43210';
         const channelRadio = document.querySelector('input[name="channel"]:checked')?.value || 'whatsapp';
 
-        this.app.showToast(`Dispatching Expiry Summary Alert to ${recipient} via ${channelRadio.toUpperCase()}...`);
-        
-        setTimeout(() => {
-            alert(`SUCCESS: Expiry summary notification sent to ${recipient}.\n\nDocuments Flagged for Attention:\n- BMC Trade License\n- FSSAI License`);
-        }, 800);
+        const documents = StorageManager.getDocuments();
+        const now = new Date('2026-08-13');
+        const expiringDocs = documents.filter(d => d.expiryDate && d.expiryDate !== 'Permanent')
+            .map(doc => {
+                const exp = new Date(doc.expiryDate);
+                const diffTime = exp - now;
+                const daysLeft = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                return { ...doc, daysLeft };
+            })
+            .filter(d => d.daysLeft <= 60)
+            .sort((a, b) => a.daysLeft - b.daysLeft);
+
+        let docListText = '';
+        if (expiringDocs.length > 0) {
+            docListText = expiringDocs.map(d => `• *${d.title}* (${d.vendorName}): Expires on ${d.expiryDate} (${d.daysLeft > 0 ? d.daysLeft + ' days left' : 'EXPIRED'})`).join('\n');
+        } else {
+            docListText = '• All registered MSME licenses are currently active and compliant.';
+        }
+
+        const messageText = `⚠️ *DocMind MSME Compliance Expiry Alert*\n\nHello, here is your compliance & license renewal update:\n\n*Upcoming Deadlines:*\n${docListText}\n\nPlease review requirement checklists in your DocMind Vault to submit filings before the deadline.\n\n_Sent via DocMind Intelligent Vault_`;
+
+        if (channelRadio === 'whatsapp') {
+            // Extract digits only for phone number
+            const phoneNumber = rawRecipient.replace(/\D/g, '');
+            if (!phoneNumber || phoneNumber.length < 7) {
+                this.app.showToast('Please enter a valid phone number with country code (e.g. +91 9876543210)', 'warning');
+                return;
+            }
+
+            const encodedMsg = encodeURIComponent(messageText);
+            const waUrl = `https://wa.me/${phoneNumber}?text=${encodedMsg}`;
+
+            this.app.showToast(`Opening WhatsApp to send alert to +${phoneNumber}...`);
+            setTimeout(() => {
+                window.open(waUrl, '_blank');
+            }, 400);
+        } else if (channelRadio === 'email') {
+            const emailMatch = rawRecipient.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+            const emailAddr = emailMatch ? emailMatch[0] : 'compliance@enterprise.com';
+            const subject = encodeURIComponent('DocMind Compliance Expiry & Renewal Summary');
+            const body = encodeURIComponent(messageText.replace(/\*/g, ''));
+            const mailtoUrl = `mailto:${emailAddr}?subject=${subject}&body=${body}`;
+
+            this.app.showToast(`Opening email client for ${emailAddr}...`);
+            setTimeout(() => {
+                window.open(mailtoUrl, '_blank');
+            }, 400);
+        }
     }
 }
+
